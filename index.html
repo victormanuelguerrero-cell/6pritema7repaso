@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Repaso Lengua - Tema 7 (Región de Murcia)</title>
+    <!-- Tailwind CSS para diseño rápido y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF para generar el PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23bae6fd' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .option-btn {
+            transition: all 0.2s;
+        }
+        .option-btn:hover {
+            transform: scale(1.02);
+        }
+        .correct-anim { animation: pulseGreen 0.5s; }
+        .incorrect-anim { animation: shakeRed 0.5s; }
+
+        @keyframes pulseGreen { 0% { background-color: #86efac; } 50% { transform: scale(1.05); } 100% { background-color: #86efac; } }
+        @keyframes shakeRed { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Contenedor Principal -->
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-xl overflow-hidden border-b-8 border-blue-500">
+        
+        <!-- Header -->
+        <div class="bg-blue-600 p-6 text-white text-center relative">
+            <h1 class="text-2xl md:text-3xl font-bold uppercase tracking-wide">
+                <i class="fas fa-book-open mr-2"></i> Tema 7: Lengua
+            </h1>
+            <p class="text-blue-100 text-sm mt-1">Repaso 6º Primaria - Región de Murcia</p>
+            <div id="progress-container" class="hidden absolute bottom-0 left-0 h-2 bg-blue-800 w-full">
+                <div id="progress-bar" class="h-full bg-yellow-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Bienvenida -->
+        <div id="welcome-screen" class="p-8 fade-in">
+            <div class="text-center mb-6">
+                <p class="text-gray-600 mb-4">Bienvenido al repaso del Tema 7. Trabajaremos homónimas, parónimas, reglas de la 'h', sujeto/predicado y tipos de oraciones.</p>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 text-left text-sm text-yellow-800">
+                    <p>Por favor, introduce tus datos para generar el informe final para el profesor.</p>
+                </div>
+            </div>
+            
+            <form id="user-form" class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="nombre">Nombre</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" id="nombre" type="text" placeholder="Tu nombre" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="apellido">Primer Apellido</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" id="apellido" type="text" placeholder="Tu primer apellido" required>
+                </div>
+                <div>
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="email">Correo Electrónico</label>
+                    <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500" id="email" type="email" placeholder="tucorreo@ejemplo.com" required>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 transform hover:-translate-y-1 shadow-md">
+                    Comenzar el Reto <i class="fas fa-play ml-2"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Pantalla de Juego -->
+        <div id="game-screen" class="hidden p-6 md:p-8 fade-in">
+            <div class="flex justify-between items-center mb-6">
+                <span class="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase" id="question-category">Categoría</span>
+                <span class="text-gray-500 font-bold" id="question-counter">1/20</span>
+            </div>
+
+            <div class="mb-8">
+                <h2 class="text-xl md:text-2xl text-gray-800 font-bold mb-4" id="question-text">¿Pregunta?</h2>
+                
+                <!-- Contenedor para opciones o input de texto -->
+                <div id="answers-container" class="space-y-3">
+                    <!-- Se llena dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Feedback -->
+            <div id="feedback-area" class="hidden mb-6 p-4 rounded-lg">
+                <h3 id="feedback-title" class="font-bold text-lg mb-1"></h3>
+                <p id="feedback-text" class="text-sm"></p>
+            </div>
+
+            <button id="next-btn" class="hidden w-full bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-4 rounded-lg transition duration-300">
+                Siguiente Pregunta <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="result-screen" class="hidden p-8 fade-in text-center">
+            <div class="mb-6">
+                <div class="inline-block p-4 rounded-full bg-blue-100 mb-4">
+                    <i class="fas fa-trophy text-4xl text-yellow-500"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">¡Completado!</h2>
+                <p class="text-gray-600">Has finalizado el repaso del Tema 7.</p>
+            </div>
+
+            <div class="bg-gray-50 rounded-xl p-6 mb-8 border border-gray-200">
+                <div class="text-sm text-gray-500 uppercase tracking-wide font-bold">Tu Puntuación</div>
+                <div class="text-5xl font-extrabold text-blue-600 my-2" id="final-score">0/20</div>
+                <div class="text-sm text-gray-500" id="final-percent">0%</div>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="downloadPDF()" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300 shadow flex items-center justify-center">
+                    <i class="fas fa-file-pdf mr-2"></i> Descargar Informe PDF
+                </button>
+                <button onclick="sendEmail()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300 shadow flex items-center justify-center">
+                    <i class="fas fa-envelope mr-2"></i> Enviar al Profesor
+                </button>
+                <button onclick="location.reload()" class="w-full bg-white border-2 border-gray-300 hover:bg-gray-50 text-gray-700 font-bold py-3 px-4 rounded-lg transition duration-300">
+                    Volver a Jugar
+                </button>
+            </div>
+            <p class="text-xs text-gray-400 mt-6">Recuerda adjuntar el PDF descargado en el correo si tu cliente de correo no lo hace automáticamente.</p>
+        </div>
+
+    </div>
+
+    <!-- Lógica de la Aplicación -->
+    <script>
+        // --- BASE DE DATOS DE PREGUNTAS (Banco amplio para aleatoriedad) ---
+        const questionBank = [
+            // Homónimas y Parónimas
+            { type: 'choice', category: 'Homónimas', text: 'Elige la palabra correcta: "Las ______ del mar eran muy altas".', options: ['olas', 'holas'], correct: 'olas', explanation: 'Ola (onda de mar) es sin H. Hola es saludo.' },
+            { type: 'choice', category: 'Homónimas', text: 'Elige la palabra correcta: "La ______ pasta en el prado".', options: ['vaca', 'baca'], correct: 'vaca', explanation: 'Vaca (animal) es con V. Baca es el portaequipajes.' },
+            { type: 'choice', category: 'Homónimas', text: 'Selecciona la opción correcta: "Tuvo que ______ su voto en la urna".', options: ['botar', 'votar'], correct: 'votar', explanation: 'Votar es dar un voto. Botar es saltar o arrojar.' },
+            { type: 'choice', category: 'Parónimas', text: '¿Qué palabra significa "inclinación natural hacia algo": actitud o aptitud?', options: ['actitud', 'aptitud'], correct: 'aptitud', explanation: 'Aptitud es capacidad/habilidad. Actitud es comportamiento.' },
+            { type: 'choice', category: 'Parónimas', text: 'Para cocinar necesito una ______ como la pimienta.', options: ['especie', 'especia'], correct: 'especia', explanation: 'Especia es condimento. Especie es clase o tipo.' },
+            
+            // Reglas de la H
+            { type: 'choice', category: 'Ortografía (H)', text: '¿Cómo se escribe esta palabra?', options: ['hielo', 'yelo', 'ielo'], correct: 'hielo', explanation: 'Se escriben con H las palabras que empiezan por hie-.' },
+            { type: 'text', category: 'Ortografía (H)', text: 'Escribe la palabra correcta (con o sin h): "El ______ salía de la chimenea". (humo/umo)', correct: 'humo', explanation: 'Se escriben con H las palabras que empiezan por hum- seguido de vocal.' },
+            { type: 'choice', category: 'Ortografía (H)', text: 'Completa: "Encontré una ______ en la arena".', options: ['huella', 'uella'], correct: 'huella', explanation: 'Se escriben con H las palabras que empiezan por hue-.' },
+            { type: 'choice', category: 'Ortografía (H)', text: '¿Cuál de estas palabras está mal escrita?', options: ['Hermano', 'Hormiga', 'Hoso'], correct: 'Hoso', explanation: 'Oso va sin H. Hermano (herm-) y Hormiga (horm-) van con H.' },
+            { type: 'text', category: 'Ortografía (H)', text: 'Escribe el verbo hacer en pasado: "Ayer él ______ los deberes".', correct: 'hizo', explanation: 'Todas las formas del verbo hacer se escriben con H.' },
+
+            // Sujeto y Predicado
+            { type: 'choice', category: 'Sintaxis', text: 'En la oración "Mis amigos juegan en el parque", ¿cuál es el Sujeto?', options: ['Mis amigos', 'Juegan', 'En el parque'], correct: 'Mis amigos', explanation: 'El sujeto es quien realiza la acción (Jugar).' },
+            { type: 'choice', category: 'Sintaxis', text: 'En "Ayer llovió muchísimo", ¿qué tipo de sujeto hay?', options: ['Sujeto Elíptico', 'Sujeto Léxico', 'Oración Impersonal'], correct: 'Oración Impersonal', explanation: 'Los verbos meteorológicos forman oraciones impersonales (sin sujeto).' },
+            { type: 'choice', category: 'Sintaxis', text: 'Identifica el predicado: "La abuela prepara un pastel".', options: ['La abuela', 'prepara un pastel', 'un pastel'], correct: 'prepara un pastel', explanation: 'El predicado es todo lo que se dice del sujeto, incluido el verbo.' },
+            { type: 'text', category: 'Sintaxis', text: 'Escribe solo el NÚCLEO del sujeto en: "El gato negro corre".', correct: 'gato', explanation: 'El núcleo del sujeto suele ser el sustantivo.' },
+
+            // Clases de Oraciones
+            { type: 'choice', category: 'Clases de Oraciones', text: '¿Qué tipo de oración es: "¡Qué susto me has dado!"?', options: ['Exclamativa', 'Interrogativa', 'Dubitativa'], correct: 'Exclamativa', explanation: 'Expresa emociones y va entre signos de exclamación.' },
+            { type: 'choice', category: 'Clases de Oraciones', text: '¿Qué tipo de oración es: "Cierra la ventana, por favor".', options: ['Enunciativa', 'Exhortativa', 'Desiderativa'], correct: 'Exhortativa', explanation: 'Las exhortativas expresan ruego, mandato o prohibición.' },
+            { type: 'choice', category: 'Clases de Oraciones', text: '"Ojalá apruebe el examen" es una oración...', options: ['Dubitativa', 'Desiderativa', 'Declarativa'], correct: 'Desiderativa', explanation: 'Las desiderativas expresan un deseo (Ojalá...).' },
+            { type: 'choice', category: 'Clases de Oraciones', text: '"Quizás vaya al cine mañana" es una oración...', options: ['Dubitativa', 'Enunciativa', 'Interrogativa'], correct: 'Dubitativa', explanation: 'Las dubitativas expresan duda o posibilidad (Quizás, tal vez...).' },
+            { type: 'choice', category: 'Clases de Oraciones', text: '¿Qué tipo de oración informa de un hecho afirmando o negando?', options: ['Enunciativa', 'Exhortativa', 'Dubitativa'], correct: 'Enunciativa', explanation: 'Las enunciativas (o declarativas) informan objetivamente.' },
+
+            // Oraciones Simples y Compuestas
+            { type: 'choice', category: 'Tipos de Oración', text: '¿La oración "Juan lee un libro" es simple o compuesta?', options: ['Simple', 'Compuesta'], correct: 'Simple', explanation: 'Tiene un solo verbo (lee).' },
+            { type: 'choice', category: 'Tipos de Oración', text: '"Fui al mercado y compré fruta". ¿Es simple o compuesta?', options: ['Simple', 'Compuesta'], correct: 'Compuesta', explanation: 'Tiene dos verbos (fui, compré).' },
+            { type: 'choice', category: 'Tipos de Oración', text: '¿Cuántos verbos tiene una oración compuesta?', options: ['Uno', 'Dos o más'], correct: 'Dos o más', explanation: 'Las compuestas tienen más de un predicado.' },
+            { type: 'text', category: 'Tipos de Oración', text: 'Escribe "simple" o "compuesta": "El niño lloraba porque tenía hambre".', correct: 'compuesta', explanation: 'Hay dos formas verbales: lloraba y tenía.' },
+            
+            // Extra mix
+            { type: 'choice', category: 'Ortografía', text: 'Palabra que significa "pelo de las ovejas": ¿Lana o Llana?', options: ['Lana', 'Llana'], correct: 'Lana', explanation: 'Lana es el tejido. Llana es algo plano.' },
+            { type: 'choice', category: 'Ortografía (H)', text: '¿Se escribe con H? "El niño es un ______fano". (huérfano/uérfano)', options: ['Huérfano', 'Uérfano'], correct: 'Huérfano', explanation: 'Empieza por hue-.' }
+        ];
+
+        // --- ESTADO DE LA APP ---
+        let userData = { name: '', surname: '', email: '' };
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let userResponses = []; // Guardará {question, userAnswer, correctAnswer, isCorrect}
+
+        // --- DOM ELEMENTS ---
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const userForm = document.getElementById('user-form');
+        const progressBar = document.getElementById('progress-bar');
+        const progressContainer = document.getElementById('progress-container');
+
+        // --- INICIO ---
+        userForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            userData.name = document.getElementById('nombre').value.trim();
+            userData.surname = document.getElementById('apellido').value.trim();
+            userData.email = document.getElementById('email').value.trim();
+
+            startGame();
+        });
+
+        function startGame() {
+            // Aleatorizar y cortar a 20 preguntas
+            currentQuestions = questionBank.sort(() => 0.5 - Math.random()).slice(0, 20);
+            currentIndex = 0;
+            score = 0;
+            userResponses = [];
+
+            welcomeScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            progressContainer.classList.remove('hidden');
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = currentQuestions[currentIndex];
+            
+            // Actualizar UI Header
+            document.getElementById('question-category').innerText = q.category;
+            document.getElementById('question-counter').innerText = `${currentIndex + 1}/${currentQuestions.length}`;
+            document.getElementById('question-text').innerText = q.text;
+            
+            // Barra de progreso
+            const progress = ((currentIndex) / currentQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Renderizar Opciones
+            const container = document.getElementById('answers-container');
+            container.innerHTML = '';
+
+            if (q.type === 'choice') {
+                // Barajar opciones para que no siempre la A sea la correcta
+                const shuffledOptions = [...q.options].sort(() => 0.5 - Math.random());
+                
+                shuffledOptions.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn w-full text-left bg-white border-2 border-blue-100 hover:border-blue-400 text-gray-700 font-semibold py-3 px-4 rounded-xl shadow-sm mb-2';
+                    btn.innerText = opt;
+                    btn.onclick = () => handleAnswer(opt);
+                    container.appendChild(btn);
+                });
+            } else if (q.type === 'text') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = 'Escribe tu respuesta aquí...';
+                input.className = 'w-full border-2 border-gray-300 rounded-lg p-3 text-lg focus:outline-none focus:border-blue-500';
+                input.id = 'text-answer-input';
+                
+                const btn = document.createElement('button');
+                btn.className = 'mt-3 bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg';
+                btn.innerText = 'Responder';
+                btn.onclick = () => {
+                    const val = document.getElementById('text-answer-input').value;
+                    if(val.trim() === '') return;
+                    handleAnswer(val);
+                };
+
+                // Permitir Enter
+                input.addEventListener("keypress", function(event) {
+                    if (event.key === "Enter") {
+                        btn.click();
+                    }
+                });
+
+                container.appendChild(input);
+                container.appendChild(btn);
+                // Foco automático
+                setTimeout(() => input.focus(), 100);
+            }
+
+            // Ocultar feedback y botón next
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+
+        function handleAnswer(answer) {
+            const q = currentQuestions[currentIndex];
+            let isCorrect = false;
+
+            // Normalizar respuestas (minúsculas y trim) para comparación
+            const normUser = answer.toLowerCase().trim();
+            const normCorrect = q.correct.toLowerCase().trim();
+
+            if (normUser === normCorrect) {
+                isCorrect = true;
+                score++;
+            }
+
+            // Guardar registro
+            userResponses.push({
+                question: q.text,
+                userAnswer: answer,
+                correctAnswer: q.correct,
+                explanation: q.explanation,
+                isCorrect: isCorrect
+            });
+
+            showFeedback(isCorrect, q);
+        }
+
+        function showFeedback(isCorrect, question) {
+            const area = document.getElementById('feedback-area');
+            const title = document.getElementById('feedback-title');
+            const text = document.getElementById('feedback-text');
+            const container = document.getElementById('answers-container');
+
+            // Deshabilitar inputs
+            const buttons = container.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+            const inputs = container.querySelectorAll('input');
+            inputs.forEach(i => i.disabled = true);
+
+            area.classList.remove('hidden');
+            area.className = isCorrect 
+                ? 'mb-6 p-4 rounded-lg bg-green-100 border border-green-300 text-green-800 correct-anim'
+                : 'mb-6 p-4 rounded-lg bg-red-100 border border-red-300 text-red-800 incorrect-anim';
+
+            title.innerHTML = isCorrect 
+                ? '<i class="fas fa-check-circle"></i> ¡Correcto!' 
+                : `<i class="fas fa-times-circle"></i> Incorrecto.`;
+            
+            text.innerHTML = `<strong>Respuesta correcta:</strong> ${question.correct}<br><em>${question.explanation}</em>`;
+
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            currentIndex++;
+            if (currentIndex < 20) {
+                renderQuestion();
+            } else {
+                finishGame();
+            }
+        });
+
+        function finishGame() {
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            progressContainer.classList.add('hidden');
+
+            document.getElementById('final-score').innerText = `${score} / 20`;
+            const percentage = Math.round((score / 20) * 100);
+            document.getElementById('final-percent').innerText = `${percentage}% de aciertos`;
+
+            // Color del porcentaje
+            const pElem = document.getElementById('final-percent');
+            if(percentage >= 90) pElem.className = "text-lg font-bold text-green-600";
+            else if(percentage >= 50) pElem.className = "text-lg font-bold text-yellow-600";
+            else pElem.className = "text-lg font-bold text-red-600";
+        }
+
+        // --- GENERACIÓN PDF ---
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Encabezado
+            doc.setFillColor(37, 99, 235); // Blue 600
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(22);
+            doc.text("Informe de Resultados: Lengua 6º Primaria", 105, 15, { align: "center" });
+            doc.setFontSize(14);
+            doc.text("Tema 7: Repaso General", 105, 25, { align: "center" });
+
+            // Datos Alumno
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(12);
+            doc.text(`Alumno: ${userData.name} ${userData.surname}`, 14, 50);
+            doc.text(`Correo: ${userData.email}`, 14, 58);
+            doc.text(`Fecha: ${new Date().toLocaleDateString()}`, 14, 66);
+            doc.text(`Nota Final: ${score}/20`, 150, 50);
+
+            // Tabla de Resultados
+            const tableData = userResponses.map((r, i) => [
+                i + 1,
+                r.question,
+                r.userAnswer,
+                r.correctAnswer,
+                r.isCorrect ? "Correcto" : "Incorrecto"
+            ]);
+
+            doc.autoTable({
+                startY: 75,
+                head: [['#', 'Pregunta', 'Tu Respuesta', 'Solución', 'Estado']],
+                body: tableData,
+                theme: 'grid',
+                headStyles: { fillColor: [37, 99, 235] },
+                styles: { fontSize: 10, cellPadding: 3 },
+                columnStyles: {
+                    0: { cellWidth: 10 },
+                    1: { cellWidth: 80 },
+                    4: { cellWidth: 20 }
+                },
+                didParseCell: function(data) {
+                    if (data.section === 'body' && data.column.index === 4) {
+                        if (data.cell.raw === 'Incorrecto') {
+                            data.cell.styles.textColor = [220, 38, 38]; // Red
+                        } else {
+                            data.cell.styles.textColor = [22, 163, 74]; // Green
+                        }
+                    }
+                }
+            });
+
+            doc.save(`Lengua_Tema7_${userData.name}_${userData.surname}.pdf`);
+        }
+
+        // --- ENVÍO CORREO ---
+        function sendEmail() {
+            const recipient = "victormanuel.guerrero@murciaeduca.es";
+            const subject = `Resultados Lengua Tema 7 - ${userData.name} ${userData.surname}`;
+            const percentage = Math.round((score / 20) * 100);
+            
+            let body = `Hola, soy ${userData.name} ${userData.surname} del curso 6º de Primaria.\n\n`;
+            body += `He completado el repaso del Tema 7 de Lengua Castellana.\n`;
+            body += `Mi puntuación ha sido: ${score} sobre 20 (${percentage}%).\n\n`;
+            body += `He adjuntado el archivo PDF con mis respuestas detalladas.\n\n`;
+            body += `Un saludo.`;
+
+            // Codificar para URL
+            const mailtoLink = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            
+            window.location.href = mailtoLink;
+            
+            // Alerta visual
+            alert("Se abrirá tu gestor de correo. \n\nIMPORTANTE: No olvides arrastrar y adjuntar el archivo PDF que acabas de descargar al correo antes de enviarlo.");
+        }
+
+    </script>
+</body>
+</html>
